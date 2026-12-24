@@ -134,7 +134,18 @@ func configureXTransport(proxy *Proxy, config *Config, bootstrapDefined bool) er
 		if err != nil {
 			return fmt.Errorf("Unable to parse the proxy URL [%v]", config.Proxy)
 		}
-		proxyDialer, err := netproxy.FromURL(proxyDialerURL, netproxy.Direct)
+		var proxyDialer netproxy.Dialer
+		if proxyDialerURL.Scheme == "socks5+unix" || proxyDialerURL.Scheme == "socks5h+unix" {
+			// SOCKS5 over a unix socket; hostnames always resolve at the proxy (.onion works)
+			var auth *netproxy.Auth
+			if u := proxyDialerURL.User; u != nil {
+				auth = &netproxy.Auth{User: u.Username()}
+				auth.Password, _ = u.Password()
+			}
+			proxyDialer, err = netproxy.SOCKS5("unix", proxyDialerURL.Path, auth, netproxy.Direct)
+		} else {
+			proxyDialer, err = netproxy.FromURL(proxyDialerURL, netproxy.Direct)
+		}
 		if err != nil {
 			return fmt.Errorf("Unable to use the proxy: [%v]", err)
 		}

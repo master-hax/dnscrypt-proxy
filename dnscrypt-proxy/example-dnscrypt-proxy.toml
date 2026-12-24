@@ -134,6 +134,10 @@ http3_probe = false
 
 # proxy = 'socks5://dnscrypt:dnscrypt@127.0.0.1:9050'
 
+## Tor's SOCKS port can also be a unix socket (socks5+unix:// works too):
+
+# proxy = 'socks5h+unix://dnscrypt:dnscrypt@/run/tor/socks.sock'
+
 
 ## HTTP/HTTPS proxy
 ## Only for DoH servers
